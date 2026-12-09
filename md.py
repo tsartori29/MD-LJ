@@ -1,0 +1,22 @@
+import numpy as np
+from m_input import read_positions
+from costants import EPS, SIGMA, R_C, MASS_AG, KB, AMU_A2_FS2_TO_EV
+
+# Read the file saved in the repo
+file_name = "fcc100a256.txt"
+pos,natoms = read_positions(file_name)
+print("shape:", pos.shape, "number of atoms:", natoms)
+
+#Compute the minimum distance
+diff = pos[:, None, :] - pos[None, :, :]
+r=np.sqrt(np.sum(diff**2, axis=2))
+r_min = np.min(r[r>0])
+print("minimum distance:",r_min)
+
+#Check if the value is in accordance with what we expected for the system
+tolerance = 1e-5
+r_min_expected = 2.941847 #Å
+if np.abs(r_min - r_min_expected)<=tolerance:
+    print("ok")
+else:
+    print("not good")
