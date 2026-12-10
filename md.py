@@ -1,6 +1,7 @@
 import numpy as np
 from m_input import read_positions
 from costants import EPS, SIGMA, R_C, MASS_AG, KB, AMU_A2_FS2_TO_EV
+from m_nbrs import calc_nbrs
 
 # Read the file saved in the repo
 file_name = "fcc100a256.txt"
@@ -20,3 +21,26 @@ if np.abs(r_min - r_min_expected)<=tolerance:
     print("ok")
 else:
     print("not good")
+
+# We apply the function calc_nbrs to compute the number of neighbours and the indexes of the neighbours for the selected file
+nnbrs, whichnbr = calc_nbrs(pos, natoms, R_C)
+print("Number of neighbours:", nnbrs)
+print("Which neigbours:", whichnbr)
+#Show for each atom its neighbours
+for i in range(natoms):
+    print("Atom:", i, "neighbours:", whichnbr[i, :nnbrs[i]])
+
+# Run some tests to see if the results are aligned to the expected results
+print(np.max(nnbrs)) #It must be equal to 18: 12 first neighbours and 6 second.
+
+print(nnbrs[1], whichnbr[1, :nnbrs[1]]) #It must be 6: we are looking to the (0, 0,0 atom)       
+
+# Test to show that the atom i is a enighbour of all his neighbours
+n_false = 0
+for i in range(natoms):
+    for k in range(nnbrs[i]):         # k = position in the row of i: 0, 1, ..., nnbrs[i]-1
+        j = whichnbr[i, k]                  # label stored at position k of row i
+        if i not in whichnbr[j, :nnbrs[j]]:      
+            n_false += 1
+print("asymmetric pairs:", n_false)   # expected: 0
+
