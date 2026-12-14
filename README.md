@@ -2,7 +2,7 @@
 
 Personal study project: a molecular dynamics code in Python/numpy for silver described by a Lennard-Jones potential (ε = 0.345 eV, σ = 2.644 Å), written from scratch.
 
-The project follows an exercise from the Computational Materials Science course (MSc in Materials Science, Università di Milano-Bicocca). It is not a course submission: I am redoing it on my own to learn scientific programming properly.
+The project is based on a standard exercise from a university course in computational materials science. It is not a course submission: I am redoing it on my own to learn scientific programming properly.
 
 What the code covers:
 - velocity Verlet integration of a 256-atom fcc cluster, with the timestep
@@ -14,7 +14,7 @@ What the code covers:
 
 **Status:** Point 1 in progress.
 
-The position files (`fcc100a256.txt`,`fcc111a336+1.txt`) and `poly7.py` were provided with the course.
+The position files (`fcc100a256.txt`, `fcc111a336+1.txt`) and `poly7.py` were provided with the exercise.
 
 ## Point 1 — Design choices
 
