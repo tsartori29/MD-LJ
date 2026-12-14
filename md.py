@@ -2,6 +2,7 @@ import numpy as np
 from m_input import read_positions
 from costants import EPS, SIGMA, R_C, MASS_AG, KB, AMU_A2_FS2_TO_EV
 from m_nbrs import calc_nbrs
+from m_epot import phi_LJ, calc_epot
 
 # Read the file saved in the repo
 file_name = "fcc100a256.txt"
@@ -24,11 +25,11 @@ else:
 
 # We apply the function calc_nbrs to compute the number of neighbours and the indexes of the neighbours for the selected file
 nnbrs, whichnbr = calc_nbrs(pos, natoms, R_C)
-print("Number of neighbours:", nnbrs)
-print("Which neigbours:", whichnbr)
+# print("Number of neighbours:", nnbrs)
+# print("Which neigbours:", whichnbr)
 #Show for each atom its neighbours
-for i in range(natoms):
-    print("Atom:", i, "neighbours:", whichnbr[i, :nnbrs[i]])
+# for i in range(natoms):
+#     print("Atom:", i, "neighbours:", whichnbr[i, :nnbrs[i]])
 
 # Run some tests to see if the results are aligned to the expected results
 print(np.max(nnbrs)) #It must be equal to 18: 12 first neighbours and 6 second.
@@ -44,3 +45,9 @@ for i in range(natoms):
             n_false += 1
 print("asymmetric pairs:", n_false)   # expected: 0
 
+# Now we use the epot module to compute the total energy between in the cluster, we use a loop approach again.
+epot = calc_epot(pos, natoms, nnbrs, whichnbr, EPS, SIGMA)
+print("epot:", epot)
+epot_expected = -453.4502   # eV, independent vectorized calculation
+print("epot/natoms:", epot/natoms)
+print("ok?", abs(epot - epot_expected) < 1e-4)
