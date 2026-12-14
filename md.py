@@ -1,8 +1,8 @@
 import numpy as np
-from m_input import read_positions
+from m_positions import read_positions
 from costants import EPS, SIGMA, R_C, MASS_AG, KB, AMU_A2_FS2_TO_EV
-from m_nbrs import calc_nbrs
-from m_epot import phi_LJ, calc_epot
+from m_neighbours import calc_nbrs
+from m_potential import phi_LJ, calc_epot
 
 # Read the file saved in the repo
 file_name = "fcc100a256.txt"
