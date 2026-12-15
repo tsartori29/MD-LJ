@@ -3,6 +3,7 @@ from m_positions import read_positions
 from costants import EPS, SIGMA, R_C, MASS_AG, KB, AMU_A2_FS2_TO_EV
 from m_neighbours import calc_nbrs
 from m_potential import phi_LJ, calc_epot
+from m_forces import force_factor, calc_forces
 
 # Read the file saved in the repo
 file_name = "fcc100a256.txt"
@@ -45,9 +46,36 @@ for i in range(natoms):
             n_false += 1
 print("asymmetric pairs:", n_false)   # expected: 0
 
+# POTENTIAL ENERGY
 # Now we use the epot module to compute the total energy between in the cluster, we use a loop approach again.
 epot = calc_epot(pos, natoms, nnbrs, whichnbr, EPS, SIGMA)
 print("epot:", epot)
+# Run some tests
 epot_expected = -453.4502   # eV, independent vectorized calculation
 print("epot/natoms:", epot/natoms)
 print("ok?", abs(epot - epot_expected) < 1e-4)
+
+# FORCES
+# We use the function to compute the forces on the atoms of the cluster
+forces = calc_forces(pos, natoms, nnbrs, whichnbr, EPS, SIGMA)
+#print("forces:", forces)
+# As before we run some tests:
+# First of all we can check if the Newton's third law is fulfilled.
+third_law = np.sum(forces, axis=0)      # The 3 components must be < 1e-10 in absolute value.
+print("Check of the Newton's third law:", third_law)
+# Check the maximum force
+max_force = np.max(np.abs(forces))          # This must be equal to 0.1138 eV/Å
+print("Check the maximum force:", max_force)
+# Compute the numerical derivative in order to check both the sign of the forces and the correctness of the formula.
+h = 1e-4
+a = np.argmax(np.abs(forces[:, 0]))         # Extract the atom with the maximum force in x.
+pos_p = pos.copy()                          # Create a copy of the pos array in order to not modify pos itself.
+pos_p[a, 0] += h                       # Change the position of the a atom adding a small value.
+pos_m = pos.copy()
+pos_m[a, 0] -= h                      # The same as before but subtracting the small value.
+epot_p = calc_epot(pos_p, natoms, nnbrs, whichnbr, EPS, SIGMA)      # Compute the potential energy for the new two arrays 
+epot_m = calc_epot(pos_m, natoms, nnbrs, whichnbr, EPS, SIGMA)
+f_num = -(epot_p - epot_m)/(2*h)
+
+print("analytic:", forces[a, 0], "numerical:", f_num)
+print("Test ok?", abs(f_num - forces[a, 0]) < 1e-6)
