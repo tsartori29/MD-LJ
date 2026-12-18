@@ -28,3 +28,9 @@ The position files (`fcc100a256.txt`, `fcc111a336+1.txt`) and `poly7.py` were pr
 | Ag mass | 107.8682 amu | |
 | Constants | k_B = 8.617333e-5 eV/K; 1 amu·Å²/fs² = 103.6427 eV | Units: eV, Å, fs, amu |
 | Random seed | Fixed, same for all runs | Runs at different dt are comparable |
+
+## Performance (256 atoms, one energy+force evaluation)
+| Version | Time per evaluation | Notes |
+|---|---|---|
+| Loops + neighbour list | ~95 ms | reference implementation, used for tests |
+| Vectorized (NumPy broadcasting) | ~2.3 ms | ~40× faster; agrees to 1e-11 eV (energy), 0 (forces) |

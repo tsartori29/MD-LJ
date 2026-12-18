@@ -2,8 +2,9 @@ import numpy as np
 from m_positions import read_positions
 from costants import EPS, SIGMA, R_C, MASS_AG, KB, AMU_A2_FS2_TO_EV
 from m_neighbours import calc_nbrs
-from m_potential import phi_LJ, calc_epot
-from m_forces import force_factor, calc_forces
+from m_potential import phi_LJ, calc_epot, calc_epot_vec
+from m_forces import force_factor, calc_forces, calc_forces_vec
+import time
 
 # Read the file saved in the repo
 file_name = "fcc100a256.txt"
@@ -46,16 +47,16 @@ for i in range(natoms):
             n_false += 1
 print("asymmetric pairs:", n_false)   # expected: 0
 
-# POTENTIAL ENERGY
+# POTENTIAL ENERGY (loop)
 # Now we use the epot module to compute the total energy between in the cluster, we use a loop approach again.
 epot = calc_epot(pos, natoms, nnbrs, whichnbr, EPS, SIGMA)
-print("epot:", epot)
+print("epot:", epot)     #epot is the sum of all the potential energy of all the pairs.
 # Run some tests
 epot_expected = -453.4502   # eV, independent vectorized calculation
 print("epot/natoms:", epot/natoms)
 print("ok?", abs(epot - epot_expected) < 1e-4)
 
-# FORCES
+# FORCES (loop)
 # We use the function to compute the forces on the atoms of the cluster
 forces = calc_forces(pos, natoms, nnbrs, whichnbr, EPS, SIGMA)
 #print("forces:", forces)
@@ -79,3 +80,25 @@ f_num = -(epot_p - epot_m)/(2*h)
 
 print("analytic:", forces[a, 0], "numerical:", f_num)
 print("Test ok?", abs(f_num - forces[a, 0]) < 1e-6)
+
+
+# VECTORIZED VERSION FOR THE POTENTIAL ENERGY
+e_pot_vec = calc_epot_vec(pos, EPS, SIGMA, R_C)
+print("energy difference:", abs(epot-e_pot_vec))
+
+# Vectorization of the forces calculation
+forces_vec = calc_forces_vec(pos, EPS, SIGMA, R_C)
+print("max forces difference:", np.max(np.abs(forces - forces_vec)))
+
+# TIMING: one energy+force evaluation, loop vs vectorized
+t0 = time.perf_counter()
+nnbrs, whichnbr = calc_nbrs(pos, natoms, R_C)
+e_loop = calc_epot(pos, natoms, nnbrs, whichnbr, EPS, SIGMA)
+f_loop = calc_forces(pos, natoms, nnbrs, whichnbr, EPS, SIGMA)
+t1 = time.perf_counter()
+e_vec = calc_epot_vec(pos, EPS, SIGMA, R_C)
+f_vec = calc_forces_vec(pos, EPS, SIGMA, R_C)
+t2 = time.perf_counter()
+print("time loop [s]:", t1 - t0, " time vec [s]:", t2 - t1, " ratio:", (t1 - t0)/(t2 - t1))
+
+print("ok?", abs(epot - e_pot_vec) < 1e-8, np.max(np.abs(forces - forces_vec)) < 1e-10)

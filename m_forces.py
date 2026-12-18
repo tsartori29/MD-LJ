@@ -22,3 +22,13 @@ def calc_forces(pos, natoms, nnbrs, whichnbr, eps, sigma):
             force[i, 1] += f*dy
             force[i, 2] += f*dz
     return force 
+
+
+# Vectorized version of the loop for the forces
+def calc_forces_vec(pos, eps, sigma, rc):
+    d = pos[:, None, :] - pos[None, :, :]
+    r = np.sqrt(np.sum(d**2, axis = 2))
+    mask = (r>0) & (r<rc)    
+    fac = np.zeros(r.shape)             # (natoms, natoms): zero for non-neighbours
+    fac[mask] = force_factor(r[mask], eps, sigma)   # -phi'/r only where the mask is true
+    return np.sum(fac[:, :, None]*d, axis=1)        # sum over j -> (natoms, 3)
