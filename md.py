@@ -1,10 +1,11 @@
 import numpy as np
 from m_positions import read_positions
-from costants import EPS, SIGMA, R_C, MASS_AG, KB, AMU_A2_FS2_TO_EV
+from costants import EPS, SIGMA, R_C, MASS_AG, KB, AMU_A2_FS2_TO_EV, SEED
 from m_neighbours import calc_nbrs
 from m_potential import phi_LJ, calc_epot, calc_epot_vec
 from m_forces import force_factor, calc_forces, calc_forces_vec
 from m_kin import kinetic_en_calc, temp_calc
+from m_init import init_vel
 import time
 
 # Read the file saved in the repo
@@ -114,3 +115,20 @@ temperature = temp_calc(kinetic_energy, natoms)
 print("Kinetic energy:", kinetic_energy)
 print("Temperature:", temperature)
 print("ok?", abs(kinetic_energy - 143.1008) < 1e-3, abs(temperature - 4324.52) < 1e-2)
+
+# Random velocities
+t_initial=50    # K
+velocities = init_vel(natoms, MASS_AG, t_initial, SEED)
+
+# Test to check if all the three components are < 1e-12
+print("test CM:", np.all(np.abs(np.sum(velocities, axis=0)) < 1e-12))
+
+# Test to check if the temperature computed from vel is equal to t_initial
+kinetic_en_random = kinetic_en_calc(velocities, MASS_AG)
+temperature_extracted = temp_calc(kinetic_en_random, natoms)
+print("test temperature:", np.abs(temperature_extracted - t_initial) < 1e-8)
+
+# Test to check two calls with the same seed
+vel1 = init_vel(natoms, MASS_AG, t_initial, SEED)
+vel2 = init_vel(natoms, MASS_AG, t_initial, SEED)
+print("test seed:", np.max(np.abs(vel1 - vel2)) == 0)
