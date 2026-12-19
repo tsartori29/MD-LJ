@@ -4,6 +4,7 @@ from costants import EPS, SIGMA, R_C, MASS_AG, KB, AMU_A2_FS2_TO_EV
 from m_neighbours import calc_nbrs
 from m_potential import phi_LJ, calc_epot, calc_epot_vec
 from m_forces import force_factor, calc_forces, calc_forces_vec
+from m_kin import kinetic_en_calc, temp_calc
 import time
 
 # Read the file saved in the repo
@@ -102,3 +103,14 @@ t2 = time.perf_counter()
 print("time loop [s]:", t1 - t0, " time vec [s]:", t2 - t1, " ratio:", (t1 - t0)/(t2 - t1))
 
 print("ok?", abs(epot - e_pot_vec) < 1e-8, np.max(np.abs(forces - forces_vec)) < 1e-10)
+
+
+# Compute the total kinetic energy and the instant temperature
+vel = np.zeros((natoms, 3))
+vel[:, 0] = 0.01          # All the atoms in 0.01 Å/fs along the x axis
+kinetic_energy = kinetic_en_calc(vel, MASS_AG)
+temperature = temp_calc(kinetic_energy, natoms)
+
+print("Kinetic energy:", kinetic_energy)
+print("Temperature:", temperature)
+print("ok?", abs(kinetic_energy - 143.1008) < 1e-3, abs(temperature - 4324.52) < 1e-2)
