@@ -6,6 +6,7 @@ from m_potential import phi_LJ, calc_epot, calc_epot_vec
 from m_forces import force_factor, calc_forces, calc_forces_vec
 from m_kin import kinetic_en_calc, temp_calc
 from m_init import init_vel
+from m_verlet import verlet_step
 import time
 
 # Read the file saved in the repo
@@ -132,3 +133,19 @@ print("test temperature:", np.abs(temperature_extracted - t_initial) < 1e-8)
 vel1 = init_vel(natoms, MASS_AG, t_initial, SEED)
 vel2 = init_vel(natoms, MASS_AG, t_initial, SEED)
 print("test seed:", np.max(np.abs(vel1 - vel2)) == 0)
+
+
+# Verlet Algorithm test. Two Ag atoms in (0, 0, 0) and (3.1, 0, 0) Å that vibrate, with 0 velocity.
+for dt in [5, 2.5]:
+    n_steps = int(10000/dt)     # 10 ps in total
+    pos_d = np.array([[0, 0, 0], [3.1, 0, 0]])      # atoms at (0, 0, 0) and (3.1, 0, 0)
+    vel_d = np.zeros((2, 3))                        # both atoms at rest, shape (2, 3)
+    force_d = calc_forces_vec(pos_d, EPS, SIGMA, R_C)   # forces at t = 0
+    e_tot = np.zeros(n_steps)                           # one total energy per step
+    dist = np.zeros(n_steps)                            # one distance per step
+    for step in range(n_steps):
+        pos_d, vel_d, force_d = verlet_step(pos_d, vel_d, force_d, dt, MASS_AG, calc_forces_vec, EPS, SIGMA, R_C)
+        e_tot[step] = calc_epot_vec(pos_d, EPS, SIGMA, R_C) + kinetic_en_calc(vel_d, MASS_AG)
+        dist[step] = pos_d[1, 0] - pos_d[0, 0]
+    print("dt", dt, "<E>:", np.mean(e_tot), " dE/|E|:", np.std(e_tot)/abs(np.mean(e_tot)))
+    print("min/max distance:", np.min(dist), np.max(dist))
