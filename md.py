@@ -1,4 +1,5 @@
 import numpy as np
+import matplotlib.pyplot as plt
 from m_positions import read_positions
 from costants import EPS, SIGMA, R_C, MASS_AG, KB, AMU_A2_FS2_TO_EV, SEED
 from m_neighbours import calc_nbrs
@@ -167,4 +168,20 @@ print("Fluctuation of the total energy:", np.std(e_total)/abs(np.mean(e_total)),
 
 #Test 3: Check of the average temperature, discarding the first 3 ps.
 print("Average temperature after the first 3 ps:", np.mean(temp_md[600:]))   # expected 28 K
+
+# Plot of the simulation temperature vs the time
+plt.plot(time_axis/1000, temp_md)
+plt.xlabel("time (ps)")
+plt.ylabel("simulation temperature (K)")
+plt.tight_layout()
+plt.savefig("temperature_50K_dt5.png", dpi=200)
+plt.show()
+# Plot of the total energy vs the time
+plt.plot(time_axis/1000, (e_total - np.mean(e_total))*1000)
+plt.xlabel("time (ps)")
+plt.ylabel("E - <E> (meV)")
+plt.tight_layout()
+plt.savefig("energy_50K_dt5.png", dpi=200)
+plt.show()
+
 
