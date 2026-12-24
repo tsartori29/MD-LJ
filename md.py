@@ -7,6 +7,7 @@ from m_forces import force_factor, calc_forces, calc_forces_vec
 from m_kin import kinetic_en_calc, temp_calc
 from m_init import init_vel
 from m_verlet import verlet_step
+from m_md import run_md
 import time
 
 # Read the file saved in the repo
@@ -149,3 +150,21 @@ for dt in [5, 2.5]:
         dist[step] = pos_d[1, 0] - pos_d[0, 0]
     print("dt", dt, "<E>:", np.mean(e_tot), " dE/|E|:", np.std(e_tot)/abs(np.mean(e_tot)))
     print("min/max distance:", np.min(dist), np.max(dist))
+
+
+# Test on reliability of the Verlet algorithm on the whole cluster, from m_md.py module.
+
+# Test 1: check the total energy after the first step
+dt_test = 5.0        # fs
+n_steps_test = 1000  # 5 ps in total
+e_expected = -451.7957   # eV: U + K at 50 K
+time_axis, e_total, temp_md = run_md(pos, velocities, dt_test, n_steps_test, MASS_AG, calc_forces_vec, calc_epot_vec, EPS, SIGMA, R_C)
+print("Total energy after one step of the algorithm:", np.abs(e_total[0]-e_expected)<1e-2)     # The number was computed before, and since the total energy must be conserved, we can make the test
+
+# Test 2: Check on the fulctuations of e_total, it must be under 1e-5. Parameters of the simulation are the same of the test 1.
+teshold = 1e-5
+print("Fluctuation of the total energy:", np.std(e_total)/abs(np.mean(e_total)),"Below the treshold?", np.std(e_total)/abs(np.mean(e_total)) < teshold)
+
+#Test 3: Check of the average temperature, discarding the first 3 ps.
+print("Average temperature after the first 3 ps:", np.mean(temp_md[600:]))   # expected 28 K
+

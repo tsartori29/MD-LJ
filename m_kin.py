@@ -7,7 +7,7 @@ def kinetic_en_calc(vel, mass):
     e_kin = 0.5 * np.sum(mass*v_sq)*AMU_A2_FS2_TO_EV            # Compute the kinetic energy and then convert it in eV
     return e_kin
 
-def temp_calc(ekin, natoms,):
+def temp_calc(ekin, natoms):
     temp = (2*ekin)/(3*natoms*KB)
     return temp
 
