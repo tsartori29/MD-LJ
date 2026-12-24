@@ -174,14 +174,14 @@ plt.plot(time_axis/1000, temp_md)
 plt.xlabel("time (ps)")
 plt.ylabel("simulation temperature (K)")
 plt.tight_layout()
-plt.savefig("temperature_50K_dt5.png", dpi=200)
+plt.savefig("figures/temperature_50K_dt5.png", dpi=200)
 plt.show()
 # Plot of the total energy vs the time
 plt.plot(time_axis/1000, (e_total - np.mean(e_total))*1000)
 plt.xlabel("time (ps)")
 plt.ylabel("E - <E> (meV)")
 plt.tight_layout()
-plt.savefig("energy_50K_dt5.png", dpi=200)
+plt.savefig("figures/energy_50K_dt5.png", dpi=200)
 plt.show()
 
 

@@ -34,3 +34,23 @@ The position files (`fcc100a256.txt`, `fcc111a336+1.txt`) and `poly7.py` were pr
 |---|---|---|
 | Loops + neighbour list | ~95 ms | reference implementation, used for tests |
 | Vectorized (NumPy broadcasting) | ~2.3 ms | ~40× faster; agrees to 1e-11 eV (energy), 0 (forces) |
+
+## Validation
+
+Before the timestep scan, the MD engine was checked on a short run
+(256 atoms, T_ini = 50 K, dt = 5 fs, 1000 steps = 5 ps).
+
+| Temperature | Total energy |
+|---|---|
+| ![T(t)](figures/temperature_50K_dt5.png) | ![E(t)](figures/energy_50K_dt5.png) |
+
+- **Temperature.** Atoms start at their lattice sites, so kinetic energy is converted into potential energy and T drops from 50 K, then
+  fluctuates around ⟨T⟩ = 28.3 K (averaged after 3 ps). This is above
+  T_ini/2 = 25 K because the starting cluster is not relaxed: surface
+  relaxation releases extra energy.
+- **Total energy.** After the initial transient, E oscillates within about
+  ±0.5 meV around −451.79 eV, with no visible drift over 5 ps.
+
+Other checks: forces vs numerical derivative of the energy, total force = 0,
+loop vs vectorized implementation, and dt² scaling of the energy error on an
+Ag dimer (ratio 4.00 when halving dt).
