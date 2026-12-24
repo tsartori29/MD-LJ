@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from m_positions import read_positions
-from costants import EPS, SIGMA, R_C, MASS_AG, KB, AMU_A2_FS2_TO_EV, SEED
+from costants import EPS, SIGMA, R_C, MASS_AG, KB, AMU_A2_FS2_TO_EV, SEED, T_TH
 from m_neighbours import calc_nbrs
 from m_potential import phi_LJ, calc_epot, calc_epot_vec
 from m_forces import force_factor, calc_forces, calc_forces_vec
@@ -9,6 +9,7 @@ from m_kin import kinetic_en_calc, temp_calc
 from m_init import init_vel
 from m_verlet import verlet_step
 from m_md import run_md
+from m_analysis import analyze_run
 import time
 
 # Read the file saved in the repo
@@ -169,19 +170,25 @@ print("Fluctuation of the total energy:", np.std(e_total)/abs(np.mean(e_total)),
 #Test 3: Check of the average temperature, discarding the first 3 ps.
 print("Average temperature after the first 3 ps:", np.mean(temp_md[600:]))   # expected 28 K
 
-# Plot of the simulation temperature vs the time
-plt.plot(time_axis/1000, temp_md)
-plt.xlabel("time (ps)")
-plt.ylabel("simulation temperature (K)")
-plt.tight_layout()
-plt.savefig("figures/temperature_50K_dt5.png", dpi=200)
-plt.show()
-# Plot of the total energy vs the time
-plt.plot(time_axis/1000, (e_total - np.mean(e_total))*1000)
-plt.xlabel("time (ps)")
-plt.ylabel("E - <E> (meV)")
-plt.tight_layout()
-plt.savefig("figures/energy_50K_dt5.png", dpi=200)
-plt.show()
+# # Plot of the simulation temperature vs the time
+# plt.plot(time_axis/1000, temp_md)
+# plt.xlabel("time (ps)")
+# plt.ylabel("simulation temperature (K)")
+# plt.tight_layout()
+# plt.savefig("figures/temperature_50K_dt5.png", dpi=200)
+# plt.show()
+# # Plot of the total energy vs the time
+# plt.plot(time_axis/1000, (e_total - np.mean(e_total))*1000)
+# plt.xlabel("time (ps)")
+# plt.ylabel("E - <E> (meV)")
+# plt.tight_layout()
+# plt.savefig("figures/energy_50K_dt5.png", dpi=200)
+# plt.show()
 
 
+# Analysis on fluctuations and mean temperature
+
+e_fake = np.array([0.0, 0.0, 0.0, -10.0, -12.0, -10.0, -12.0])
+t_fake = np.array([50.0, 50.0, 50.0, 20.0, 30.0, 20.0, 30.0])
+print(analyze_run(e_fake, t_fake, 1.0, 3.0))          # expected: 0.0909, 25, 5
+print(analyze_run(e_total, temp_md, dt_test, T_TH))   # expected <T>: 28.3077
