@@ -17,7 +17,7 @@ file_name = "fcc100a256.txt"
 pos,natoms = read_positions(file_name)
 
 # Extract the random velocities from a seed
-t_initial=50    # K
+t_initial=500    # K
 velocities = init_vel(natoms, MASS_AG, t_initial, SEED)
 
 # Parameters of the simulation
@@ -36,18 +36,21 @@ for i in range(len(dt_list)):
 
 # Search for the maximum value
 ok = fluctuations_e_tot < treshold
-print("highest dt below treshold:", np.max(dt_list[ok]))
+if np.any(ok):
+    print("highest dt below threshold:", np.max(dt_list[ok]))
+else:
+    print("no timestep satisfies the criterion")
 
 # Save the values of the simulation for the plot
-np.savetxt("scan_50K.txt", np.column_stack((dt_list, fluctuations_e_tot, temperature_avg)), header="dt[fs] dE/|E| <T>[K]")
+np.savetxt(f"scan_dt_{t_initial}K.txt", np.column_stack((dt_list, fluctuations_e_tot, temperature_avg)), header="dt[fs] dE/|E| <T>[K]")
 
 # Plot of the fluctuation of the energy vs dt, log-log scale 
-plt.loglog(dt_list, fluctuations_e_tot, "o-", label="T_ini = 50 K")
+plt.loglog(dt_list, fluctuations_e_tot, "o-", label=f"T_ini = {t_initial} K")
 plt.axhline(treshold, color="red", linestyle="--", label="threshold")
 plt.loglog(dt_list, fluctuations_e_tot[3]*(dt_list/dt_list[3])**2, "k:", label="dt² law")
 plt.xlabel("timestep dt (fs)")
 plt.ylabel("δE / |<E>|")
 plt.legend()
 plt.tight_layout()
-plt.savefig("figures/scan_dt_50K.png", dpi=200)
+plt.savefig(f"figures/scan_dt_{t_initial}K.png", dpi=200)
 plt.show()

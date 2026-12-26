@@ -187,7 +187,6 @@ print("Average temperature after the first 3 ps:", np.mean(temp_md[600:]))   # e
 
 
 # Analysis on fluctuations and mean temperature
-
 e_fake = np.array([0.0, 0.0, 0.0, -10.0, -12.0, -10.0, -12.0])
 t_fake = np.array([50.0, 50.0, 50.0, 20.0, 30.0, 20.0, 30.0])
 print(analyze_run(e_fake, t_fake, 1.0, 3.0))          # expected: 0.0909, 25, 5
